@@ -1,12 +1,20 @@
 import express from "express";
+import 'dotenv/config';
 import cors from "cors";
 import subjectsRouter from "./routes/subjects";
 
 const app = express();
 const port = 8000;
 
+//Validate the front end url
+const frontendUrl = process.env.FRONTEND_URL;
+if (!frontendUrl) {
+ throw new Error("FRONTEND_URL environment variable is required");
+}
+
+
 app.use(cors({
-   origin: process.env.FRONTEND_URL, //Specify the url
+   origin: frontendUrl,//Specify the url
    methods: ['GET','POST','DELETE','PUT'], //Specify allowed http methods
    credentials:true //Allows for cookies
  }));

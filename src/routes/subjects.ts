@@ -8,10 +8,16 @@ const router  = express();
 //Get all subjects with optional search, filtering and pagination
 router.get("/",async (req,res)=> {
     try{
-       const {search, department, page=1, limit=10} = req.query;
-
-       const currentPage = Math.max(1, +page);
-       const limitPerPage = Math.max(1, +limit);
+       const { search, department, page = "1", limit = "10" } = req.query;
+       const MAX_LIMIT = 100;
+ 
+       const parsedPage = Number.parseInt(String(page), 10);
+       const parsedLimit = Number.parseInt(String(limit), 10);
+       const currentPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+       const limitPerPage =
+        Number.isFinite(parsedLimit) && parsedLimit > 0
+           ? Math.min(parsedLimit, MAX_LIMIT)
+           : 10;
 
        //How many records to skip to go to the next page
        const offset = (currentPage-1) * limitPerPage;
@@ -22,8 +28,8 @@ router.get("/",async (req,res)=> {
        //If search query exists we want to filter it by subect name
        //Or subject code
        //or and ilike are from dizzle orm
-       //match the thing that we have in 
-search
+       //match the thing that we have in search
+       
        if(search){
         filterConditions.push(
 
