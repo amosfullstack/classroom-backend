@@ -29,13 +29,13 @@ router.get("/",async (req,res)=> {
        //Or subject code
        //or and ilike are from dizzle orm
        //match the thing that we have in search
-       
+
        if(search){
         filterConditions.push(
 
             or(
-                ilike(subjects.name, `%${search}`),
-                ilike(subjects.code, `%${search}`)
+                ilike(subjects.name, `%${search}%`),
+                ilike(subjects.code, `%${search}%`)
             )
         );
        }
@@ -43,7 +43,7 @@ router.get("/",async (req,res)=> {
        //If departments filter exists, math the department name
        //Make sure to import the departments from our schema
        if(department){
-        filterConditions.push(ilike(departments.name, `%{department}`));
+        filterConditions.push(ilike(departments.name, `%${department}%`));
        }
 
        //Combine all filters if they exists using the and operator
@@ -61,7 +61,7 @@ router.get("/",async (req,res)=> {
 
        //Query the data, the subjects data as well as the department data
        const subjectList = await db
-       .select({...getTableColumns(subjects), departmentId:{...getTableColumns(departments)}})
+       .select({...getTableColumns(subjects), department:{...getTableColumns(departments)}})
        .from(subjects).leftJoin(departments, eq(subjects.departmentId, departments.id))
        .where(whereClause).orderBy(desc(subjects.createdAt)).limit(limitPerPage).offset(offset);
 
@@ -77,7 +77,7 @@ router.get("/",async (req,res)=> {
        })
 
     }catch(e){
-        console.error(`GET /subjects {e}`);
+        console.error(`GET /subjects ${e}`);
         res.status(500).json({error:"Failed to get subjects"});
     }
 });
